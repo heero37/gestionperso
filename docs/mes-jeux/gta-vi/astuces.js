@@ -8,12 +8,37 @@ const key="gestionperso.gta-vi.progress.v1";
 let state={done:{},money:0,chapter:2};
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved==="object"){state.done=saved.done&&typeof saved.done==="object"?saved.done:{};state.money=Math.max(0,Number(saved.money)||0);state.chapter=[1,2,3,4,5].includes(saved.chapter)?saved.chapter:2;}}catch(e){$("storage-status").textContent="Progression enregistrée illisible.";}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch(e){$("storage-status").textContent="Impossible de sauvegarder sur cet appareil.";}}
-function update(){const n=missions.filter((_,i)=>state.done["m"+i]).length;$("progress").value=n;$("progress-label").textContent=n+" / 11 missions terminées · "+Math.round(n/11*100)+" %";$("money-progress").value=Math.min(15000,state.money);$("money-status").textContent=state.money>=15000?"Objectif atteint !":"Il reste "+(15000-state.money).toLocaleString("fr-FR")+" $ à économiser.";}
+function update(){const n=missions.filter((_,i)=>state.done["m"+i]).length;$("progress").value=n;$("progress-label").textContent=n+" / 11 missions terminées · "+Math.round(n/11*100)+" %";$("money-progress").value=Math.min(15000,state.money);$("money-status").textContent=state.money>=15000?"Objectif atteint !":"Il reste "+(15000-state.money).toLocaleString("fr-FR")+" $ à économiser.";updateFinale();}
 function element(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
-function entries(id,rows,prefix){rows.forEach((row,i)=>{const [name,desc,tip,take,gain,warn]=row;const item=element("article");item.className="entry";const label=element("label");const cb=element("input");cb.type="checkbox";const k=prefix+i;cb.checked=!!state.done[k];cb.addEventListener("change",()=>{state.done[k]=cb.checked;save();update();});label.append(cb,element("span",(prefix==="m"?String(i+1).padStart(2,"0")+" · ":"")+name));item.append(label);const details=element("details");details.append(element("summary","Solution et détails"),element("p",desc));for(const [title,value,cls] of [["Astuce",tip,"tip"],["À prendre",take,""],["Gain",gain,""],["Attention",warn,"warn"]]){if(!value)continue;const p=element("p");const t=element("span",title+" · ");t.className="tag "+cls;p.append(t,document.createTextNode(value));details.append(p);}item.append(details);$(id).append(item);});}
+function entries(id,rows,prefix){rows.forEach((row,i)=>{const [name,desc,tip,take,gain,warn]=row;const item=element("article");item.className="entry";const label=element("label");const cb=element("input");cb.type="checkbox";const k=prefix+i;cb.dataset.doneKey=k;cb.checked=!!state.done[k];cb.addEventListener("change",()=>{state.done[k]=cb.checked;save();update();});label.append(cb,element("span",(prefix==="m"?String(i+1).padStart(2,"0")+" · ":"")+name));item.append(label);const details=element("details");details.append(element("summary","Solution et détails"),element("p",desc));for(const [title,value,cls] of [["Astuce",tip,"tip"],["À prendre",take,""],["Gain",gain,""],["Attention",warn,"warn"]]){if(!value)continue;const p=element("p");const t=element("span",title+" · ");t.className="tag "+cls;p.append(t,document.createTextNode(value));details.append(p);}item.append(details);$(id).append(item);});}
 entries("missions",missions,"m");entries("side",side,"s");entries("collectibles",collectibles,"c");
 for(const [name,value] of revenues)$("revenues").append(element("dt",name),element("dd",value));
 $("money").value=state.money;$("money").addEventListener("input",()=>{state.money=Math.max(0,Math.floor($("money").valueAsNumber||0));save();update();});
 function select(n){state.chapter=n;$("chapter2").hidden=n!==2;$("pending").hidden=n===2;$("pending-title").textContent="Chapitre "+n;for(const b of $("chapters").children)b.setAttribute("aria-pressed",String(Number(b.dataset.chapter)===n));save();}
 for(let i=1;i<=5;i++){const b=element("button","Chapitre "+i);b.type="button";b.dataset.chapter=i;b.addEventListener("click",()=>select(i));$("chapters").append(b);}
+const finaleRows=[
+["La carte Vicki","Bureau du motel","c0"],
+["La carte Victor Maravilla","Frigo du motel","c1"],
+["15 000 $ minimum","Obligatoire",null,()=>state.money>=15000],
+["Toutes les autres missions finies","Obligatoire",null,()=>missions.slice(0,10).every((_,i)=>!!state.done["m"+i])],
+["Ton argent mis à la banque","BuckMe","finale-bank"],
+["Munitions et soins","Plein","finale-supplies"],
+["Les braquages annexes","Facultatif","finale-side"],
+["Une sauvegarde à part","Juste avant","finale-save"]
+];
+const finaleChecks=finaleRows.map(([name,hint,k,computed],i)=>{
+ const row=element("div");row.className="finale-row";
+ const label=element("label");const cb=element("input");cb.type="checkbox";
+ if(computed){cb.disabled=true;}else{cb.addEventListener("change",()=>{state.done[k]=cb.checked;save();update();});}
+ label.append(cb,element("span",name));row.append(label,element("small",hint));$("finale-list").append(row);
+ return {cb,k,computed,optional:i===6};
+});
+function updateFinale(){
+ for(const {cb,k,computed} of finaleChecks){cb.checked=computed?computed():!!state.done[k];}
+ for(const cb of document.querySelectorAll("[data-done-key]"))cb.checked=!!state.done[cb.dataset.doneKey];
+ const count=finaleChecks.filter(r=>!r.optional&&r.cb.checked).length;
+ $("finale-progress").value=count;
+ const required=finaleChecks[2].cb.checked&&finaleChecks[3].cb.checked;
+ $("finale-status").textContent=count+" / 7 préparatifs (hors option) · "+(required?"Prérequis obligatoires remplis.":"Prérequis obligatoires incomplets.");
+}
 select(state.chapter);update();
