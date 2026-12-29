@@ -40,21 +40,36 @@
             <button id="plus" class="secondary" aria-label="Zoomer">+</button>
           </div>
         </div>
+        <div class="viewbar">
+          <label>Vue<select id="view"><option value="all">Arbre complet</option><option value="ancestors">Ascendants</option><option value="descendants">Descendants</option></select></label>
+          <label>Personne de référence<select id="reference"></select></label>
+          <button id="unfold" class="secondary">Tout déplier</button>
+        </div>
         <div id="viewport" class="viewport" tabindex="0" aria-label="Arbre généalogique défilable">
           <div id="sizer"><div id="graph"><div id="links" aria-hidden="true"></div><div id="nodes"></div></div></div>
         </div>
-        <div class="tree-footer"><span>Les parents sont au-dessus de leurs enfants.</span><button id="center" class="text-btn">Centrer sur la sélection</button></div>
+        <div class="tree-footer"><span class="legend"><span><i></i> Parent / enfant</span><span><i class="partner-swatch"></i> Couple</span><span><i class="sibling-swatch"></i> Fratrie sans parent commun renseigné</span></span><button id="center" class="text-btn">Centrer sur la sélection</button></div>
       </article>
       <aside class="details" aria-labelledby="selected-name">
         <div id="avatar" class="avatar" aria-hidden="true"></div>
         <h2 id="selected-name"></h2>
         <p id="selected-dates" class="dates"></p>
+        <div id="bio" class="bio"></div>
         <div class="actions">
           <button id="add-parent" class="primary">↑ Ajouter un parent</button>
           <button id="add-child" class="primary">↓ Ajouter un enfant</button>
+          <button id="add-partner" class="secondary">♡ Ajouter un conjoint</button>
+          <button id="add-sibling" class="secondary">↔ Ajouter un frère / une sœur</button>
           <button id="edit" class="secondary">Modifier la fiche</button>
+          <button id="set-reference" class="secondary">Définir comme référence</button>
+        </div>
+        <div class="branch-controls">
+          <button id="fold-up" class="text-btn">Replier les ascendants</button>
+          <button id="fold-down" class="text-btn">Replier les descendants</button>
         </div>
         <div class="rel-group"><h3>Parents <span id="parents-count"></span></h3><div id="parents"></div></div>
+        <div class="rel-group"><h3>Conjoints <span id="partners-count"></span></h3><div id="partners"></div></div>
+        <div class="rel-group"><h3>Frères et sœurs <span id="siblings-count"></span></h3><div id="siblings"></div></div>
         <div class="rel-group"><h3>Enfants <span id="children-count"></span></h3><div id="children"></div></div>
         <button id="delete" class="text-btn danger">Supprimer cette personne</button>
       </aside>
@@ -69,14 +84,22 @@
         <div class="field-grid">
           <label>Prénom<input id="first-name" maxlength="100" autocomplete="off"></label>
           <label>Nom<input id="last-name" maxlength="100" autocomplete="off"></label>
+          <label>Sexe<select id="sex"><option value="">Non renseigné</option><option value="F">Féminin</option><option value="M">Masculin</option><option value="X">Autre</option></select></label>
+          <label>Profession<input id="occupation" maxlength="160"></label>
           <label>Date de naissance<input id="birth" type="date"></label>
+          <label>Lieu de naissance<input id="birth-place" maxlength="160"></label>
           <label>Date de décès<input id="death" type="date"></label>
+          <label>Lieu de décès<input id="death-place" maxlength="160"></label>
         </div>
+        <label class="notes-label">Notes et anecdotes<textarea id="notes" rows="3" maxlength="5000"></textarea></label>
+        <div class="photo-controls"><div id="photo-preview" class="avatar" aria-hidden="true"></div><div><label>Photo de profil<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><button id="photo-remove" type="button" class="text-btn">Retirer la photo</button><p id="photo-status" class="hint"></p></div></div>
         <p class="hint">Les dates sont facultatives. Indiquez au moins un prénom ou un nom.</p>
       </div>
       <div id="existing-wrap" hidden><label for="existing">Personne existante</label><select id="existing"></select></div>
+      <div id="co-parent-wrap" hidden><label>Autre parent (facultatif)<select id="co-parent"></select></label><p class="hint">L’enfant sera rattaché aux deux personnes choisies.</p></div>
+      <fieldset id="shared-parents-wrap" hidden><legend>Parents communs</legend><div id="shared-parents"></div><p class="hint">Décochez un parent pour une demi-fratrie, ou tous si les parents sont inconnus.</p></fieldset>
       <p id="error" class="error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Annuler</button><button type="submit" class="primary">Enregistrer</button></div>
+      <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Annuler</button><button id="submit" type="submit" class="primary">Enregistrer</button></div>
     </form>
   </dialog>
 </body>
