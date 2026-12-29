@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Construisez votre arbre généalogique personnel.">
+  <title>Généalogie · Gestion personnelle</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <div>
+        <a class="back" href="../">← Gestion personnelle</a>
+        <h1>Généalogie</h1>
+        <p>Construisez votre arbre, une génération à la fois.</p>
+      </div>
+      <div class="file-actions">
+        <button id="export" class="secondary">Exporter</button>
+        <button id="import" class="secondary">Importer</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div id="status" role="status" aria-live="polite"></div>
+    <section id="empty" class="empty" hidden>
+      <div class="empty-icon" aria-hidden="true">🌳</div>
+      <h2>Votre histoire commence ici</h2>
+      <p>Ajoutez une première personne, puis ses parents et ses enfants.</p>
+      <button id="first" class="primary">+ Ajouter la première personne</button>
+    </section>
+    <section id="workspace" class="workspace" hidden>
+      <article class="tree-panel">
+        <div class="toolbar">
+          <div><h2>Arbre familial</h2><p id="count"></p></div>
+          <div class="search-wrap"><label class="sr-only" for="search">Rechercher une personne</label><input id="search" type="search" placeholder="Rechercher une personne…"><div id="results" class="results" hidden></div></div>
+          <div class="zoom" aria-label="Zoom de l’arbre">
+            <button id="minus" class="secondary" aria-label="Dézoomer">−</button>
+            <button id="reset" class="secondary" aria-label="Réinitialiser le zoom">100 %</button>
+            <button id="plus" class="secondary" aria-label="Zoomer">+</button>
+          </div>
+        </div>
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Arbre généalogique défilable">
+          <div id="sizer"><div id="graph"><div id="links" aria-hidden="true"></div><div id="nodes"></div></div></div>
+        </div>
+        <div class="tree-footer"><span>Les parents sont au-dessus de leurs enfants.</span><button id="center" class="text-btn">Centrer sur la sélection</button></div>
+      </article>
+      <aside class="details" aria-labelledby="selected-name">
+        <div id="avatar" class="avatar" aria-hidden="true"></div>
+        <h2 id="selected-name"></h2>
+        <p id="selected-dates" class="dates"></p>
+        <div class="actions">
+          <button id="add-parent" class="primary">↑ Ajouter un parent</button>
+          <button id="add-child" class="primary">↓ Ajouter un enfant</button>
+          <button id="edit" class="secondary">Modifier la fiche</button>
+        </div>
+        <div class="rel-group"><h3>Parents <span id="parents-count"></span></h3><div id="parents"></div></div>
+        <div class="rel-group"><h3>Enfants <span id="children-count"></span></h3><div id="children"></div></div>
+        <button id="delete" class="text-btn danger">Supprimer cette personne</button>
+      </aside>
+    </section>
+    <footer>Vos données sont enregistrées automatiquement dans ce navigateur. Exportez-les pour les sauvegarder ou les transférer.</footer>
+  </main>
+  <dialog id="person-dialog">
+    <form id="person-form">
+      <div class="dialog-heading"><h2 id="dialog-title">Ajouter une personne</h2><button class="close secondary" type="button" id="close" aria-label="Fermer">×</button></div>
+      <div id="mode-wrap" hidden><label for="mode">Personne à ajouter</label><select id="mode"><option value="new">Créer une nouvelle fiche</option><option value="existing">Relier une personne existante</option></select></div>
+      <div id="fields">
+        <div class="field-grid">
+          <label>Prénom<input id="first-name" maxlength="100" autocomplete="off"></label>
+          <label>Nom<input id="last-name" maxlength="100" autocomplete="off"></label>
+          <label>Date de naissance<input id="birth" type="date"></label>
+          <label>Date de décès<input id="death" type="date"></label>
+        </div>
+        <p class="hint">Les dates sont facultatives. Indiquez au moins un prénom ou un nom.</p>
+      </div>
+      <div id="existing-wrap" hidden><label for="existing">Personne existante</label><select id="existing"></select></div>
+      <p id="error" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Annuler</button><button type="submit" class="primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
